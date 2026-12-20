@@ -5,7 +5,9 @@ const React = require('react');
 const h = React.createElement;
 const { useCallback, useEffect, useMemo, useRef, useState } = React;
 const API = '/hlae-highlights/api';
-const VERSION = '1.2.2-BETA';
+const VERSION = '1.2.3-BETA';
+const REPO_URL = 'https://github.com/Henr11111/dsh-hlae-highlights';
+const RELEASES_URL = REPO_URL + '/releases';
 
 const inject = ['slots'];
 
@@ -495,6 +497,16 @@ function SettingsPage({ state, onState, setNotice }) {
         ),
       ),
     ),
+    h('div', { className: 'hl-card' },
+      h('div', { className: 'hl-row', style: { justifyContent: 'space-between', alignItems: 'center' } },
+        h('div', null,
+          h('h3', { style: { marginBottom: 4 } }, '版本与更新 ', badge(`v${VERSION}`, 'accent')),
+          h('div', { className: 'hl-small hl-muted' }, '点击右侧按钮会在浏览器打开本插件的 GitHub Releases 页面。请对照发行说明和 SHA-256 下载 BETA 版本；插件不会在录制中自动下载、安装或重启 DSH。'),
+        ),
+        h('a', { className: 'hl-btn', href: RELEASES_URL, target: '_blank', rel: 'noopener noreferrer', style: { textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }, title: '打开 GitHub Releases 查看最新 HLAE Highlights BETA 版本' }, '在 GitHub 检查更新 ↗'),
+      ),
+      h('div', { className: 'hl-small hl-muted', style: { marginTop: 8 } }, '项目主页：', h('a', { href: REPO_URL, target: '_blank', rel: 'noopener noreferrer', style: { color: 'inherit' } }, REPO_URL.replace('https://', ''))),
+    ),
     h('div', { className: 'hl-row' },
       btn(saving ? '保存中…' : '保存设置', save, { kind: 'primary', disabled: saving }),
       dirty.current ? h('span', { className: 'hl-small', style: { color: '#f3b856' } }, '有未保存的修改') : null,
@@ -602,6 +614,7 @@ function Workbench() {
       h('div', null, h('h1', { className: 'hl-title' }, 'HLAE 高光录制台 ', h('span', { className: 'hl-badge accent', title: `当前版本 v${VERSION}`, style: { marginLeft: 6, verticalAlign: 'middle', letterSpacing: '.5px' } }, 'BETA')), h('p', { className: 'hl-sub' }, '从完美世界、5E 或官匹归档中快速回放 demo，查看多杀/扫转/极限拆包等精彩标签，并自动录制指定选手的击杀与死亡 POV。支持 TrueView、有 UI 或无 UI 双版本、全屏进度与键鼠锁定，以及按地图、日期和事件自动整理。')),
       h('div', { className: 'hl-actions' },
         state?.active ? h('a', { href: '#', onClick: (e) => { e.preventDefault(); setTab('jobs'); }, className: 'hl-badge accent', style: { textDecoration: 'none' } }, '● 录制任务运行中') : null,
+        h('a', { href: RELEASES_URL, target: '_blank', rel: 'noopener noreferrer', className: 'hl-btn small', style: { textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }, title: `当前 v${VERSION}；在 GitHub Releases 查看新版本与 BETA 发行说明` }, 'GitHub 检查更新 ↗'),
         btn('打开输出目录', openOutput, { kind: 'small' }), btn(loading ? '刷新中…' : '刷新', () => refresh(), { kind: 'small', disabled: loading }),
       ),
     ),

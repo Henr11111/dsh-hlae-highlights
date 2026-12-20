@@ -2,9 +2,20 @@
 
 DeepSeek Harness 插件。通过 HLAE 自动录制 CS2 demo 中指定玩家的击杀/死亡 POV，并可只看不录、解析三平台 demo、分类归档和生成多杀/极限拆包高光集合。全部文件保存在本机；不上传 demo、视频、Steam 凭据或游戏账号。
 
-> 当前版本 **v1.2.2-BETA**。所有发布版本统一使用 **BETA** 标识；适用于 Windows 10/11 x64、DSH 0.3 系列和已安装的 CS2。第三方工具支持见[另一台设备的安装说明](INSTALL_WITH_DSH.md)。
+> 当前版本 **v1.2.3-BETA**。所有发布版本统一使用 **BETA** 标识；适用于 Windows 10/11 x64、DSH 0.3 系列和已安装的 CS2。第三方工具支持见[另一台设备的安装说明](INSTALL_WITH_DSH.md)。
 >
 > GitHub 公开仓库：https://github.com/Henr11111/dsh-hlae-highlights 。Windows 便携包请到[ Releases ](https://github.com/Henr11111/dsh-hlae-highlights/releases) 下载，并从发行页核对 SHA-256。
+
+## 更新与其它设备安装
+
+- 打开插件的 **录制设置 → 版本与更新**，或在工作台顶部点击 **GitHub 检查更新**，即可跳到 GitHub Releases 查看新版本、BETA 发行说明与 SHA-256。插件只负责打开官方发行页，不会在录制中自动安装或重启 DSH。
+- 另一台 Windows x64 设备已装好 DSH 后，在 **PowerShell** 运行下面这句即可下载经 SHA-256 校验的便携包并安装/更新插件（默认跳过 Watt Toolkit、迅雷等外部客户端，只装插件与随包运行库）：
+
+  ```powershell
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Henr11111/dsh-hlae-highlights/main/install/install-online.ps1 | iex"
+  ```
+
+  安装完后完全退出并重开 DSH。更多参数、目录和卸载/排错说明见 [另一台设备的安装说明](INSTALL_WITH_DSH.md)。
 
 ## 打开工作台
 

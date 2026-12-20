@@ -1,0 +1,46 @@
+{
+  "name": "@local/dsh-hlae-highlights",
+  "version": "1.2.2-BETA",
+  "private": true,
+  "description": "【BETA】DSH 的 CS2 HLAE 高光录制与回放工作台：三平台 demo、TrueView、有/无 UI 双版本、多杀/极限拆包标签、官匹半自动归档、全屏进度与键鼠锁定、视频默认存于 D 盘工作区",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/core.js",
+    "lib/host-api.js",
+    "lib/official.js",
+    "scripts/game_bridge.py",
+    "scripts/inspect_demo.py",
+    "scripts/inspect_worker.mjs",
+    "scripts/record_overlay.py",
+    "scripts/unpack_bz2.py",
+    "scripts/zip_demo.py",
+    "install/install.ps1",
+    "install/install.cmd",
+    "assets/mmcfg-template",
+    "cordis.patch.yml",
+    "requirements.txt",
+    "INSTALL_WITH_DSH.md",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-plugin-manager"]
+    }
+  }
+}

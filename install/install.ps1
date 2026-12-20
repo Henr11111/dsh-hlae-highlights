@@ -143,11 +143,16 @@ $bundles = @($package.dsh.profile.bundles)
 if ($bundles -notcontains $bundleName) {
   $package.dsh.profile | Add-Member -NotePropertyName "bundles" -NotePropertyValue @($bundles + $bundleName) -Force
 }
-$package | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $packageJsonPath -Encoding UTF8
+# Windows PowerShell 5.1's `Set-Content -Encoding UTF8` writes a BOM. Node/DSH
+# reads package.json with JSON.parse, which rejects that BOM and breaks saving
+# plugin settings, so always write profile metadata as BOM-free UTF-8.
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$packageText = $package | ConvertTo-Json -Depth 100
+[System.IO.File]::WriteAllText($packageJsonPath, $packageText + [Environment]::NewLine, $utf8NoBom)
 
 $manifest = [ordered]@{
   plugin = "dsh-hlae-highlights"
-  version = "1.2.3-BETA"
+  version = "1.2.4-BETA"
   installedAt = (Get-Date).ToString("o")
   installDir = $InstallDir
   pluginDir = $installedPlugin
@@ -158,7 +163,8 @@ $manifest = [ordered]@{
   winget = [bool](Get-Command winget.exe -ErrorAction SilentlyContinue)
   profileBackup = $backup
 }
-$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $InstallDir "install-manifest.json") -Encoding UTF8
+$manifestText = $manifest | ConvertTo-Json -Depth 8
+[System.IO.File]::WriteAllText((Join-Path $InstallDir "install-manifest.json"), $manifestText + [Environment]::NewLine, $utf8NoBom)
 
 Write-Host ""
 Write-Host "Installed. Close DSH completely and start it again (or reload the app) to load the plugin." -ForegroundColor Green

@@ -5,7 +5,7 @@ const React = require('react');
 const h = React.createElement;
 const { useCallback, useEffect, useMemo, useRef, useState } = React;
 const API = '/hlae-highlights/api';
-const VERSION = '1.2.3-BETA';
+const VERSION = '1.2.4-BETA';
 const REPO_URL = 'https://github.com/Henr11111/dsh-hlae-highlights';
 const RELEASES_URL = REPO_URL + '/releases';
 

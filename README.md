@@ -2,9 +2,14 @@
 
 DeepSeek Harness 插件。通过 HLAE 自动录制 CS2 demo 中指定玩家的击杀/死亡 POV，并可只看不录、解析三平台 demo、分类归档和生成多杀/极限拆包高光集合。全部文件保存在本机；不上传 demo、视频、Steam 凭据或游戏账号。
 
-> 当前版本 **v1.2.3-BETA**。所有发布版本统一使用 **BETA** 标识；适用于 Windows 10/11 x64、DSH 0.3 系列和已安装的 CS2。第三方工具支持见[另一台设备的安装说明](INSTALL_WITH_DSH.md)。
+> 当前版本 **v1.2.4-BETA**。所有发布版本统一使用 **BETA** 标识；适用于 Windows 10/11 x64、DSH 0.3 系列和已安装的 CS2。第三方工具支持见[另一台设备的安装说明](INSTALL_WITH_DSH.md)。
 >
 > GitHub 公开仓库：https://github.com/Henr11111/dsh-hlae-highlights 。Windows 便携包请到[ Releases ](https://github.com/Henr11111/dsh-hlae-highlights/releases) 下载，并从发行页核对 SHA-256。
+
+### v1.2.4-BETA 修复
+
+- 修复从 1.2.3-BETA 起的 Windows PowerShell 安装器在写入 DSH profile 的 `package.json` 时附带 UTF-8 BOM，导致插件的“录制设置 → 保存设置”失败并提示 JSON 解析错误。
+- 1.2.4-BETA 的安装器改用无 BOM 的 UTF-8 写入 profile 元数据和安装清单；在受影响的 profile 上重新运行安装器即可自动去掉 BOM，无需手动编辑 DSH 配置。保留原有依赖、bundle 条目，并继续生成 profile 备份。
 
 ## 更新与其它设备安装
 

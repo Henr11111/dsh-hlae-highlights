@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-hlae-highlights",
-  "version": "1.2.3-BETA",
+  "version": "1.2.4-BETA",
   "private": true,
   "description": "【BETA】DSH 的 CS2 HLAE 高光录制与回放工作台：三平台 demo、TrueView、有/无 UI 双版本、多杀/极限拆包标签、官匹半自动归档、全屏进度与键鼠锁定、视频默认存于 D 盘工作区",
   "type": "module",

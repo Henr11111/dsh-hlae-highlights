@@ -24,7 +24,7 @@
 - 另一台已安装 DSH 的 Windows x64 设备，可在 **PowerShell** 运行下面这一句下载 SHA-256 校验后的便携包并升级/安装（默认跳过 Watt Toolkit、迅雷等外部客户端）：
 
   ```powershell
-  powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Henr11111/easy-csdemo-recording/main/install/install-online.ps1 | iex"
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/Henr11111/easy-csdemo-recording/raw/refs/heads/main/install/install-online.ps1 | iex"
   ```
 
   安装/升级后请完全退出并重新打开 DSH。目录、参数和排错见 [另一台设备的安装说明](INSTALL_WITH_DSH.md)。

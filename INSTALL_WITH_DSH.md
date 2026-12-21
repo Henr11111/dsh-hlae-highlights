@@ -7,12 +7,12 @@
 另一台 Windows x64 设备已经装好 DSH 后，在 **PowerShell** 中运行这一句即可。在线脚本会从本仓库的 GitHub Releases 下载 `SHA256SUMS.txt` 和便携包，校验 SHA-256 后再解压并调用随包安装器：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Henr11111/easy-csdemo-recording/main/install/install-online.ps1 | iex"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/Henr11111/easy-csdemo-recording/raw/refs/heads/main/install/install-online.ps1 | iex"
 ```
 
 这是给另一台设备上的 **DSH 对话助手**的一句话版本：
 
-> 请为我安装 EASY CSDEMO RECORDING BETA：在 PowerShell 运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Henr11111/easy-csdemo-recording/main/install/install-online.ps1 | iex"`；它会从官方 GitHub Release 下载并校验插件，安装后提醒我完全退出并重开 DSH，再打开“插件 → EASY CSDEMO RECORDING BETA”核对运行环境。不要修改 demo 原文件，也不要替我登录 Steam/Watt Toolkit 或上传任何文件。
+> 请为我安装 EASY CSDEMO RECORDING BETA：在 PowerShell 运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/Henr11111/easy-csdemo-recording/raw/refs/heads/main/install/install-online.ps1 | iex"`；它会从官方 GitHub Release 下载并校验插件，安装后提醒我完全退出并重开 DSH，再打开“插件 → EASY CSDEMO RECORDING BETA”核对运行环境。不要修改 demo 原文件，也不要替我登录 Steam/Watt Toolkit 或上传任何文件。
 
 在线脚本的默认行为是**只安装/更新插件与随包运行库**（`-SkipTools`），不会自动安装 Watt Toolkit、迅雷等外部图形客户端。HLAE、FFmpeg、便携 Python 和 demo 解析依赖均在便携包内。缺少的公开可选工具可在之后通过 winget 或对应客户端安装；需要在线脚本也尝试补装时，可保存脚本或以参数 `-IncludeOptionalTools` 调用。
 

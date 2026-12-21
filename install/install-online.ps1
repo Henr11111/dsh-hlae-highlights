@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [string]$Version = "1.3.1-BETA",
+  [string]$Version = "1.3.2-BETA",
   [string]$ProfileDir = "",
   [string]$InstallDir = "",
   [switch]$SkipRuntime,

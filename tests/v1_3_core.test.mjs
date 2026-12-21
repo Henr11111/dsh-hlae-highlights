@@ -33,7 +33,7 @@ const playerC = { steamId: C, name: 'Third', entityIndex: 3, kills: [], deaths: 
 meta.players = [playerA, playerB, playerC];
 
 test('version and new defaults are exposed without changing legacy install identity', () => {
-  assert.equal(VERSION, '1.3.0-BETA');
+  assert.equal(VERSION, '1.3.2-BETA');
   assert.equal(DEFAULTS.trueView, false);
   assert.equal(DEFAULTS.recordVictimView, false);
   assert.equal(DEFAULTS.viewmodelPreset, 'default');

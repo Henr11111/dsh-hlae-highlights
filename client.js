@@ -5,7 +5,7 @@ const React = require('react');
 const h = React.createElement;
 const { useCallback, useEffect, useMemo, useRef, useState } = React;
 const API = '/hlae-highlights/api';
-const VERSION = '1.3.0-BETA';
+const VERSION = '1.3.2-BETA';
 const REPO_URL = 'https://github.com/Henr11111/easy-csdemo-recording';
 const RELEASES_URL = REPO_URL + '/releases';
 
@@ -110,7 +110,7 @@ const CSS = `
 .hl-inline-num{width:82px}.hl-step{display:inline-flex;align-items:center;gap:5px}.hl-flag{font-size:11px;color:var(--dsh-accent,#7eb2ff);margin-left:5px;font-weight:600}
 /* 1.3 — polished demo cards */
 .hl-demo-list{display:flex;flex-direction:column;gap:12px;max-height:min(72vh,900px);overflow:auto;padding:2px 5px 4px 2px}
-.hl-demo{position:relative;display:grid;grid-template-columns:190px minmax(0,1fr);gap:0;padding:0;overflow:hidden;border-radius:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);background:linear-gradient(135deg,color-mix(in srgb,currentColor 6%,transparent),color-mix(in srgb,currentColor 2%,transparent));transition:border-color .18s,transform .18s,box-shadow .18s}
+.hl-demo{position:relative;display:grid;grid-template-columns:190px minmax(0,1fr);gap:0;padding:0;overflow:hidden;flex:0 0 auto;border-radius:16px;border:1px solid color-mix(in srgb,currentColor 15%,transparent);background:linear-gradient(135deg,color-mix(in srgb,currentColor 6%,transparent),color-mix(in srgb,currentColor 2%,transparent));transition:border-color .18s,transform .18s,box-shadow .18s}
 .hl-demo:hover{transform:translateY(-1px);border-color:color-mix(in srgb,#68a4ff 48%,transparent);box-shadow:0 8px 28px #0002}
 .hl-demo.on{border-color:#68a4ff;box-shadow:0 0 0 1px #68a4ff55,0 10px 28px #1f5bd522}
 .hl-demo-visual{position:relative;min-height:160px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 30% 22%,var(--ma,#9c7bff88),transparent 50%),radial-gradient(circle at 76% 82%,var(--mb,#3b82f688),transparent 52%),linear-gradient(145deg,var(--m1,#35415f),var(--m2,#131926))}

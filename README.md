@@ -2,9 +2,14 @@
 
 一个为 DeepSeek Harness 打造的 Windows CS2 demo 自动录制插件：选好选手与事件，自动操控 HLAE 录制击杀、死亡和可选的受害者视角；也支持只看不录、三平台 demo 浏览、精彩操作标注、统一命名归档与官匹半自动获取。
 
-> 当前版本 **v1.3.1-BETA**。适用于 Windows 10/11 x64、DSH 0.3 系列和已安装的 CS2；全部素材、demo 和录制文件只保存在本机。
+> 当前版本 **v1.3.2-BETA**。适用于 Windows 10/11 x64、DSH 0.3 系列和已安装的 CS2；全部素材、demo 和录制文件只保存在本机。
 >
 > 公开仓库：<https://github.com/Henr11111/easy-csdemo-recording> · [Releases](https://github.com/Henr11111/easy-csdemo-recording/releases)
+
+## v1.3.2-BETA：修复 demo 卡片被压成细条
+
+- **卡片恢复正常高度**：demo 列表是限高可滚动列，卡片现在明确使用 `flex-shrink: 0`，不会因解析后的选手/标签内容变高而被压缩成细蓝条。地图封面、标题、比分、时长、聚合高光和逐选手标签均能正常阅读。
+- **版本标识统一**：客户端、核心、安装器与发行包统一为 `1.3.2-BETA`，并新增防止卡片再次被压缩的回归检查。
 
 ## v1.3.1-BETA：新版录制体验
 

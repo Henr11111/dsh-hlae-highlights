@@ -28,13 +28,19 @@ export const Config = Schema.object({
     .description('画面版本：both=同一事件分别录带 UI 和无 UI 各一条；hud=保留游戏 HUD；clean=无UI，隐藏游戏 HUD、比分、回放控制条、版本提示与击杀提示，尽量保留纯第一人称画面；不同游戏版本仍可能保留个别提示。修改后下一次录制生效。')
     .volatile().default('both'),
   trueView: Schema.boolean()
-    .description('尽量用 HLAE/CS2 的 TrueView 真实第一人称视角渲染 POV；关闭则采用普通观战视角。').volatile().default(true),
+    .description('可选：用 HLAE/CS2 的 TrueView 真实第一人称视角渲染 POV。默认关闭，使用游戏默认第一人称视角。').volatile().default(false),
   trueViewLegacy: Schema.boolean()
     .description('TrueView 兼容模式。仅在开启真实第一人称但画面不正确时尝试。').volatile().default(false),
   hideTrueViewHint: Schema.boolean()
     .description('无 UI 录制时尝试隐藏 TrueView 自带的状态提示（cl_trueview_show_status 0）；是否彻底隐藏取决于本机 CS2 版本。').volatile().default(true),
   highlightEnabled: Schema.boolean()
-    .description('识别多杀和扫射转移，并在同一玩家/地图的“高光”目录生成硬链接分类（不重复占空间）。').volatile().default(true),
+    .description('识别并统计多杀、扫转、盲狙、穿烟等精彩操作，作为统一视频文件名中的标签展示；不另建副本文件夹。').volatile().default(true),
+  autoParseDemos: Schema.boolean()
+    .description('打开工作台并扫描到 demo 后自动在后台解析，直接显示玩家、地图、回合和精彩标签；大归档可在设置中关闭。').volatile().default(true),
+  recordVictimView: Schema.boolean()
+    .description('录制击杀片段时，额外输出被击杀者的死亡视角（无 UI / 有 UI 两条）；同一玩家自己的死亡不会重复。').volatile().default(false),
+  viewmodelPreset: Schema.union(['default', 'classic'])
+    .description('第一人称持枪视角：default 为游戏默认，classic 为经典右手视角。仅用于本插件隔离的录制配置，不改全局游戏设置。').volatile().default('default'),
   fullscreenProgress: Schema.boolean()
     .description('录制期间显示全屏进度与提示。关闭后进度仍可在工作台和任务日志查看。')
     .volatile().default(true),
@@ -42,7 +48,7 @@ export const Config = Schema.object({
     .description('配合全屏进度使用 Windows BlockInput 阻止本机键鼠输入；完成、取消或异常时恢复。如要操作其他程序请关闭本项。')
     .volatile().default(true),
   sprayTransferWindowSec: Schema.number()
-    .description('扫射转移高光：连续击杀的最大间隔秒数（双方均为步枪或冲锋枪等连发武器）。').volatile().default(1.5).min(0.2).max(10),
+    .description('扫射转移判定：连续击杀的最大间隔秒数（双方均为步枪或冲锋枪等连发武器）。').volatile().default(1.5).min(0.2).max(10),
   demoPlatform: Schema.union(['auto', 'perfect', 'fivee', 'official'])
     .description('平台 demo 来源：auto 查找完美世界、5E 与官匹目录；perfect 只查完美世界；fivee 只查 5E 及相邻缓存；official 只查本插件的官匹目录。')
     .volatile().default('perfect'),
@@ -106,14 +112,14 @@ export function apply(ctx, config) {
     });
   const definitions = [
     make('hlae_inspect_demos',
-      '解析 CS2 .dem、目录或 5E .zip 内的 demo，返回地图、tick、玩家昵称、SteamID64 与击杀/死亡次数。只读文件，不启动游戏。录制前先解析以确认 players 的精确昵称或 SteamID64。',
+      '解析 CS2 .dem、目录或 5E .zip 内的 demo，返回地图、时长、回合、比分、日期、玩家昵称、SteamID64、击杀/死亡次数以及多杀、扫转、盲狙、致盲、穿墙、穿烟、超远击杀、极限拆包等精彩标签。只读文件，不启动游戏。录制前先解析以确认 players 的精确昵称或 SteamID64。',
       {
         paths: { type: 'array', items: { type: 'string' }, description: '一个或多个 .dem 文件路径，或包含 demo 的目录（递归扫描 .dem）。' },
         path: { type: 'string', description: '单个 demo 或目录路径（与 paths 二选一，paths 优先）。' },
       },
       [], (args) => engine.toolInspect(args)),
     make('hlae_record_highlights',
-      '启动配置好的 HLAE 与 CS2，每个片段使用全新的隔离进程与独立配置，自动录制指定玩家的击杀/死亡 POV，按事件前后秒数采集帧，用 ffmpeg 压成 H.264/AAC MP4，并按玩家、地图、日期、demo、事件和UI版本分层整理，同时生成多杀与极限拆包高光分类。立即返回后台 jobId，用 hlae_recording_status 查询。分辨率、帧率、TrueView、有UI/无UI/双版本、全屏进度与键鼠锁在“HLAE 高光录制”工作台配置。普通录制会独占CS2；如需无干扰操作其他程序，请用工作台“观看 demo”，该模式不录像。请先关闭已有CS2/HLAE；同一时刻只运行一个任务。',
+      '启动一次本任务专属的 HLAE 与 CS2 会话，自动录制指定玩家的击杀/死亡 POV，可选附带受害者视角；按事件前后秒数采集帧，用 ffmpeg 压成 H.264/AAC MP4。默认使用游戏默认第一人称视角，可按需开启 TrueView。产物按 SteamID64 / 平台 / 地图日期 / 回合归档，精彩标签统一写在视频文件名前，不另建副本。单段失败会重试并继续余下片段，整场复用同一会话。立即返回后台 jobId，用 hlae_recording_status 查询动态 ETA。分辨率、帧率、画面版本、持枪视角、全屏进度与键鼠锁在“EASY CSDEMO RECORDING”工作台配置。普通录制会独占CS2；如需无干扰操作其他程序，请用工作台“观看 demo”，该模式不录像。请先关闭已有CS2/HLAE；同一时刻只运行一个任务。',
       {
         players: { type: 'array', items: { type: 'string' }, description: '要录制的玩家：SteamID64 或精确昵称（可混合、可多个）。必填。' },
         demoPaths: { type: 'array', items: { type: 'string' }, description: '要录制的 .dem/.zip 文件或目录；省略则处理本会话已用 hlae_inspect_demos 扫描过的 demo。' },
@@ -123,7 +129,7 @@ export function apply(ctx, config) {
       },
       ['players'], (args, exec) => engine.toolRecord(args, exec)),
     make('hlae_recording_status',
-      '查询 HLAE 自动录制任务的状态、百分比、阶段说明、每段的POV/UI版本/高光标签/时长/大小/输出路径和失败原因。省略 jobId 即查询当前/最近任务。请等待后台任务完成后查询；不要重复启动同一批片段。',
+      '查询 HLAE 自动录制任务的状态、百分比、阶段说明、每段的POV/UI版本/精彩标签/时长/大小/输出路径和失败原因。省略 jobId 即查询当前/最近任务。请等待后台任务完成后查询；不要重复启动同一批片段。',
       { jobId: { type: 'string', description: 'hlae_record_highlights 返回的任务 ID；可省略。' } },
       [], (args) => engine.toolStatus(args)),
     make('hlae_cancel_recording',

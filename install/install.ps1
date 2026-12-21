@@ -6,7 +6,7 @@ param(
   [switch]$SkipRuntime
 )
 
-# DSH HLAE Highlights installer. The script is intentionally ASCII-only so Windows
+# EASY CSDEMO RECORDING installer. The script is intentionally ASCII-only so Windows
 # PowerShell 5.1 and PowerShell 7 both parse it correctly. See INSTALL_WITH_DSH.md.
 $ErrorActionPreference = "Stop"
 $packageName = "@local/dsh-hlae-highlights"
@@ -152,7 +152,7 @@ $packageText = $package | ConvertTo-Json -Depth 100
 
 $manifest = [ordered]@{
   plugin = "dsh-hlae-highlights"
-  version = "1.2.4-BETA"
+  version = "1.3.0-BETA"
   installedAt = (Get-Date).ToString("o")
   installDir = $InstallDir
   pluginDir = $installedPlugin
@@ -168,7 +168,7 @@ $manifestText = $manifest | ConvertTo-Json -Depth 8
 
 Write-Host ""
 Write-Host "Installed. Close DSH completely and start it again (or reload the app) to load the plugin." -ForegroundColor Green
-Write-Host "Then open Plugins -> HLAE Highlights. New profiles auto-detect the bundled runtimes."
+Write-Host "Then open Plugins -> EASY CSDEMO RECORDING. New profiles auto-detect the bundled runtimes."
 Write-Host "Manifest: $(Join-Path $InstallDir 'install-manifest.json')"
 if (-not $runtimeChecks.HLAE -or -not $runtimeChecks.FFmpeg -or -not $runtimeChecks.Python) {
   Write-Warning "Some optional runtime checks failed. Open the plugin's Recording settings -> Advanced paths and select the installed executables."

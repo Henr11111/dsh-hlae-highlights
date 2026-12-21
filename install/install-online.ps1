@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [string]$Version = "1.2.4-BETA",
+  [string]$Version = "1.3.0-BETA",
   [string]$ProfileDir = "",
   [string]$InstallDir = "",
   [switch]$SkipRuntime,
@@ -13,10 +13,10 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
-$repo = "Henr11111/dsh-hlae-highlights"
+$repo = "Henr11111/easy-csdemo-recording"
 if ($Version -notmatch '^[0-9A-Za-z.-]+$') { throw "Invalid -Version value." }
 $tag = "v$Version"
-$asset = "dsh-hlae-highlights-$Version-portable-win64.zip"
+$asset = "easy-csdemo-recording-$Version-portable-win64.zip"
 $base = "https://github.com/$repo/releases/download/$tag"
 $work = Join-Path $env:TEMP "dsh-hlae-highlights-online-$Version"
 if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
@@ -39,7 +39,7 @@ Write-Host "    SHA-256 verified: $actual" -ForegroundColor Green
 
 $extractRoot = Join-Path $work "extract"
 Expand-Archive -LiteralPath $zipPath -DestinationPath $extractRoot -Force
-$packageRoot = Join-Path $extractRoot "dsh-hlae-highlights-$Version"
+$packageRoot = Join-Path $extractRoot "easy-csdemo-recording-$Version"
 $installer = Join-Path $packageRoot "install.ps1"
 if (-not (Test-Path -LiteralPath $installer)) { throw "The portable ZIP does not contain install.ps1 at the expected path." }
 $forwardArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $installer)
@@ -53,5 +53,5 @@ Write-Host "==> Run bundled installer" -ForegroundColor Cyan
 if ($LASTEXITCODE -ne 0) { throw "Bundled installer exited with code $LASTEXITCODE. Files kept at $work for diagnosis." }
 Remove-Item -LiteralPath $work -Recurse -Force
 Write-Host ""
-Write-Host "HLAE Highlights $Version installed. Close DSH completely and start it again." -ForegroundColor Green
-Write-Host "Open Plugins -> HLAE Highlights BETA. Optional Watt Toolkit / Thunder were not installed by this default run."
+Write-Host "EASY CSDEMO RECORDING $Version installed. Close DSH completely and start it again." -ForegroundColor Green
+Write-Host "Open Plugins -> EASY CSDEMO RECORDING BETA. Optional Watt Toolkit / Thunder were not installed by this default run."

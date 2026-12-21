@@ -170,6 +170,19 @@ def main():
                 "playerId": player_id, "playerName": player_name,
                 "plantedTick": earlier[-1] if earlier else None, "elapsedTicks": elapsed,
             })
+    # Scoreboard is descriptive metadata for the demo cards; a missing/unknown
+    # round_end field on an older parser must never block recording.
+    score_t = score_ct = 0
+    try:
+        ends = parser.parse_event("round_end")
+        for row in ends.to_dict("records"):
+            winner = int(clean(row.get("winner")) or 0)
+            if winner == 2:
+                score_t += 1
+            elif winner == 3:
+                score_ct += 1
+    except Exception:
+        score_t = score_ct = None
     result = {
         "schema": 1,
         "path": demo,
@@ -184,6 +197,7 @@ def main():
         "roundStarts": round_starts,
         "roundCount": len(round_starts),
         "deathEventCount": len(death_rows),
+        "score": {"t": score_t, "ct": score_ct},
         "special": special,
         "players": sorted(players.values(), key=lambda p: (p["entityIndex"], p["name"])),
     }

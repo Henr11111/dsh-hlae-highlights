@@ -56,7 +56,7 @@ def main():
     last_key = None
 
     root = tk.Tk()
-    root.title("DSH HLae 录制进度")
+    root.title("EASY CSDEMO RECORDING · 录制进度")
     root.configure(bg="#0b1220")
     root.overrideredirect(True)
     root.attributes("-topmost", True)
@@ -90,9 +90,9 @@ def main():
         # Deep-space blue backdrop with subtle bands; no external image assets.
         canvas.create_rectangle(0, 0, w, h, fill="#0b1220", width=0)
         canvas.create_rectangle(0, 0, w, max(8, int(h * .014)), fill="#36d6c4", width=0)
-        canvas.create_text(int(w * .08), int(h * .105), anchor="w", text="DSH  /  HLAE HIGHLIGHTS",
+        canvas.create_text(int(w * .08), int(h * .105), anchor="w", text="EASY CSDEMO RECORDING",
                            fill="#5ce8d5", font=("Segoe UI", max(12, int(h * .023)), "bold"))
-        canvas.create_text(int(w * .08), int(h * .195), anchor="w", text="正在自动录制 CS2 高光",
+        canvas.create_text(int(w * .08), int(h * .195), anchor="w", text="正在录制 CS2 精彩片段",
                            fill="#f2f7ff", font=("Microsoft YaHei UI", max(28, int(h * .06)), "bold"))
         percent = max(0.0, min(1.0, float(state.get("percent") or 0)))
         canvas.create_text(int(w * .08), int(h * .405), anchor="w", text=f"{round(percent * 100):02d}%",
@@ -110,6 +110,9 @@ def main():
                            fill="#cbd5e1", font=("Microsoft YaHei UI", max(12, int(h * .023))))
         canvas.create_text(int(w * .08), int(h * .805), anchor="w", text=str(state.get("format") or ""),
                            fill="#7f93ad", font=("Microsoft YaHei UI", max(12, int(h * .025))))
+        canvas.create_text(int(w * .92), int(h * .805), anchor="e",
+                           text=str(state.get("eta") or "正在估算剩余时间"),
+                           fill="#8fe8dc", font=("Microsoft YaHei UI", max(12, int(h * .025)), "bold"))
         # Status ribbon. Be accurate about whether Windows accepted the input lock.
         if state.get("status") in ("completed", "failed", "cancelled"):
             message = state.get("notice") or state.get("phase") or "录制已结束"

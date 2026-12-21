@@ -152,7 +152,7 @@ $packageText = $package | ConvertTo-Json -Depth 100
 
 $manifest = [ordered]@{
   plugin = "dsh-hlae-highlights"
-  version = "1.3.0-BETA"
+  version = "1.3.1-BETA"
   installedAt = (Get-Date).ToString("o")
   installDir = $InstallDir
   pluginDir = $installedPlugin

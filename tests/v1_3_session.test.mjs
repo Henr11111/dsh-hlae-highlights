@@ -134,48 +134,99 @@ await test('cancel during a successful take still runs restore/cleanup and refus
   assert.equal(job.pid, null);
 });
 
-await test('audio muting is re-applied to a recovery PID and restores that PID original state', async () => {
+await test('audio transaction uses one journal per PID, starts a guard, and restores only its own sessions', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'easy-csdemo-audio-')); roots.push(root);
   const core = new HlaeHighlights({ ...DEFAULTS });
-  const calls = [];
-  core.sessionAudio = (job, action, original = []) => {
-    calls.push({ action, pid: job.pid, original: [...original] });
-    return action === 'mute' ? { ok: true, count: 1, original: [0] } : { ok: true, restored: 1 };
+  const calls = [], guards = [];
+  core.startAudioGuard = (job, journal) => guards.push(path.basename(journal));
+  core.sessionAudio = (job, action, journal) => {
+    calls.push({ action, pid: job.pid, journal: path.basename(journal) });
+    if (action === 'mute') { fs.writeFileSync(journal, '{}'); return { ok: true, count: 1, matched: 1, original: [0] }; }
+    fs.rmSync(journal, { force: true }); return { ok: true, restored: 1, preserved: 0 };
   };
-  const job = { pid: 101, logs: [], warnings: [], audioMuted: false, audioMutedOriginal: [] };
-  core.muteListener(job);
+  const job = { id: 'audio-test', dir: root, pid: 101, logs: [], warnings: [], audioMuted: false, audioMutedOriginal: [] };
+  assert.equal(core.muteListener(job), true);
   core.muteListener(job);
   assert.equal(calls.length, 1);
   assert.equal(job.audioMutedPid, 101);
+  assert.deepEqual(guards, ['audio-test-101.json']);
   job.pid = 202;
   core.muteListener(job);
-  assert.deepEqual(calls, [
-    { action: 'mute', pid: 101, original: [] },
-    { action: 'mute', pid: 202, original: [] },
-  ]);
+  assert.deepEqual(calls.map((x) => x.action), ['mute', 'restore', 'mute']);
+  assert.equal(calls[1].journal, 'audio-test-101.json');
+  assert.equal(calls[2].journal, 'audio-test-202.json');
+  assert.deepEqual(guards, ['audio-test-101.json', 'audio-test-202.json']);
   assert.equal(job.audioMutedPid, 202);
   core.restoreListener(job);
-  assert.deepEqual(calls.at(-1), { action: 'restore', pid: 202, original: [0] });
+  assert.equal(calls.at(-1).action, 'restore');
+  assert.equal(calls.at(-1).journal, 'audio-test-202.json');
   assert.equal(job.audioMuted, false);
+  assert.equal(job.audioMutedPid, null);
+  assert.equal(job.audioJournal, null);
   assert.equal(job.audioMutedOriginal.length, 0);
 });
 
-await test('failed mute on a recovery PID never restores the old PID state onto the new process', async () => {
+await test('failed mute on a recovery PID restores the old journal separately and never touches the new PID', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'easy-csdemo-audio-')); roots.push(root);
   const core = new HlaeHighlights({ ...DEFAULTS });
   const calls = [];
   let muteOk = true;
-  core.sessionAudio = (job, action) => {
-    calls.push(action);
-    return action === 'mute' ? (muteOk ? { ok: true, count: 1, original: [1] } : { ok: false, error: 'no session yet' }) : { ok: true };
+  core.startAudioGuard = () => {};
+  core.sessionAudio = (job, action, journal) => {
+    calls.push(`${action}:${journal ? path.basename(journal) : job.pid}`);
+    if (action === 'mute') {
+      if (muteOk) { fs.writeFileSync(journal, '{}'); return { ok: true, count: 1, matched: 1, original: [0] }; }
+      return { ok: false, error: 'no session yet' };
+    }
+    fs.rmSync(journal, { force: true }); return { ok: true };
   };
-  const job = { pid: 101, logs: [], warnings: [], audioMuted: false, audioMutedOriginal: [] };
+  const job = { id: 'recovery-audio', dir: root, pid: 101, logs: [], warnings: [], audioMuted: false, audioMutedOriginal: [] };
   core.muteListener(job);
   job.pid = 202;
   muteOk = false;
-  core.muteListener(job);
+  assert.equal(core.muteListener(job), false);
   assert.equal(job.audioMuted, false);
+  assert.equal(job.audioPendingMute, true);
   assert.ok(job.warnings.some((w) => w.includes('no session yet')));
+  assert.deepEqual(calls, ['mute:recovery-audio-101.json', 'restore:recovery-audio-101.json', 'mute:recovery-audio-202.json']);
   core.restoreListener(job);
-  assert.deepEqual(calls, ['mute', 'mute']);
+  assert.deepEqual(calls, ['mute:recovery-audio-101.json', 'restore:recovery-audio-101.json', 'mute:recovery-audio-202.json']);
+});
+
+await test('already-muted sessions are preserved without creating a journal, guard, or warning', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'easy-csdemo-audio-')); roots.push(root);
+  const core = new HlaeHighlights({ ...DEFAULTS });
+  let guards = 0;
+  core.startAudioGuard = () => { guards += 1; };
+  core.sessionAudio = () => ({ ok: true, count: 0, matched: 2, original: [1, 1], changed: [] });
+  const job = { id: 'already', dir: root, pid: 300, logs: [], warnings: [] };
+  assert.equal(core.muteListener(job), true);
+  assert.equal(job.audioMuted, undefined);
+  assert.equal(job.audioPendingMute, false);
+  assert.equal(job.warnings.length, 0);
+  assert.equal(guards, 0);
+});
+
+await test('no session yet is retried without duplicate warnings; cancel never kills before restore', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'easy-csdemo-audio-')); roots.push(root);
+  const core = new HlaeHighlights({ ...DEFAULTS });
+  core.sessionAudio = () => ({ ok: true, count: 0, matched: 0, original: [] });
+  let kills = 0;
+  core.killOwnedGame = () => { kills += 1; };
+  const job = { id: 'waiting', dir: root, pid: 400, status: 'running', logs: [], warnings: [] };
+  core.jobs.set(job.id, job); core.activeJobId = job.id;
+  core.muteListener(job); core.muteListener(job);
+  assert.equal(job.audioPendingMute, true);
+  assert.equal(job.warnings.length, 1);
+  const out = core.toolCancel();
+  assert.equal(out.ok, true);
+  assert.equal(job.cancelRequested, true);
+  assert.equal(kills, 0);
+  const order = [];
+  core.restoreListener = () => { order.push('restore'); job.audioMuted = false; return true; };
+  core.killOwnedGame = () => order.push('kill');
+  core.dispose();
+  assert.deepEqual(order, ['restore', 'kill']);
 });
 
 for (const root of roots) { try { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {} }

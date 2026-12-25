@@ -27,7 +27,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ## 发布包内容
 
 ```text
-easy-csdemo-recording-1.3.2-BETA-portable-win64.zip
+easy-csdemo-recording-1.3.3-BETA-portable-win64.zip
   install.ps1                       # 安装/更新插件，检测并补齐工具
   install.cmd                       # 双击包装（可选）
   README_INSTALL.md                 # 本说明

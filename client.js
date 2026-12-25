@@ -5,7 +5,7 @@ const React = require('react');
 const h = React.createElement;
 const { useCallback, useEffect, useMemo, useRef, useState } = React;
 const API = '/hlae-highlights/api';
-const VERSION = '1.3.2-BETA';
+const VERSION = '1.3.3-BETA';
 const REPO_URL = 'https://github.com/Henr11111/easy-csdemo-recording';
 const RELEASES_URL = REPO_URL + '/releases';
 
